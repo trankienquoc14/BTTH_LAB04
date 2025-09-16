@@ -1,0 +1,73 @@
+<!-- add header -->
+<%- include('includes/_header') %>
+<!-- end header -->
+<!-- Main section -->
+<main id="main">
+
+	<h2>Calculate Drugs to purchase</h2>
+	<p>For how many days do you want to purchase drugs?</p> <form id="drug_days"> <input type="number" id="days" value="30"> <button type="submit">Enter</button> </form>
+	<table id="purchase_table">
+		<thead>
+			<tr>
+				<th>ID</th>
+				<th>Drug Name</th>
+				<th>Cards to Buy</th>
+				<th>Packs to Buy</th>
+				<th></th>
+			</tr>
+		</thead>
+		<tbody>
+			<% for(let i = 0; i < drugs.length; i++) {%>
+			<% let days = 30; %>
+			<% let pills = days*drugs[i].perDay; %>
+			<% let cardsToBuy = Math.ceil(pills/drugs[i].card); %>
+			<% let packsToBuy = Math.ceil(pills/drugs[i].pack); %>
+			<tr>
+				<td><%= i + 1 %></td>
+				<td><%= drugs[i].name %></td>
+				<td><%= cardsToBuy %></td>
+				<td><%= packsToBuy %></td>
+				<td><button class="buy-btn" data-drugid="<%= drugs[i]._id %>" data-cards="<%= cardsToBuy %>" data-packs="<%= packsToBuy %>">Mua</button></td>
+			</tr>
+			<% } %>
+		</tbody>
+	</table>
+</main>
+<!-- End main section -->
+<!-- add footer -->
+<%- include('includes/_footer') %>
+<!-- end footer-->
+
+<script>
+	// Lấy dữ liệu thuốc từ server-side
+	const drugs = <%- JSON.stringify(drugs) %>;
+	function renderTable(days) {
+		const tbody = document.querySelector('#purchase_table tbody');
+		tbody.innerHTML = '';
+		drugs.forEach((drug, i) => {
+			const pills = days * drug.perDay;
+			const cardsToBuy = Math.ceil(pills / drug.card);
+			const packsToBuy = Math.ceil(pills / drug.pack);
+			const tr = document.createElement('tr');
+			tr.innerHTML = `
+				<td>${i + 1}</td>
+				<td>${drug.name}</td>
+				<td>${cardsToBuy}</td>
+				<td>${packsToBuy}</td>
+				<td><button class="buy-btn" data-drugid="${drug._id}" data-cards="${cardsToBuy}" data-packs="${packsToBuy}">Mua</button></td>
+			`;
+			tbody.appendChild(tr);
+		});
+	}
+	document.getElementById('drug_days').addEventListener('submit', function(e) {
+		e.preventDefault();
+		const days = +document.getElementById('days').value;
+		renderTable(days);
+	});
+	// Khởi tạo bảng với giá trị mặc định
+	document.addEventListener('DOMContentLoaded', function() {
+		const days = +document.getElementById('days').value;
+		renderTable(days);
+	});
+</script>
+
